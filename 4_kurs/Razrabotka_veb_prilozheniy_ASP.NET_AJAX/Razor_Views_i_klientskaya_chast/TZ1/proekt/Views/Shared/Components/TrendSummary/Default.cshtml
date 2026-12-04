@@ -1,0 +1,19 @@
+﻿@model IEnumerable<DashboardAdmin.Models.TrendSummaryItem>
+
+<h3>Сводка по трендам</h3>
+
+@if (Model != null && Model.Any())
+{
+    <ul>
+        @foreach (var item in Model)
+        {
+            <li>
+                <strong>@item.Trend:</strong> Карточек — @item.Count, Сумма — @item.TotalValue
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>Нет данных</p>
+}

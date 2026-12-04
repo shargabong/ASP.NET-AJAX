@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+</head>
+<body>
+    <header>
+        <h2>Лого</h2>
+        <nav>
+            <a href="#">Дашборд</a> | <a href="#">Настройки</a>
+        </nav>
+    </header>
+    <hr />
+
+    <div class="page-title-area">
+        @if (IsSectionDefined("PageHeader"))
+        {
+            @RenderSection("PageHeader", required: false)
+        }
+        else
+        {
+            <h1>Панель управления</h1>
+        }
+    </div>
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <hr />
+    <footer>
+        <p>&copy; @DateTime.Now.Year Админ-панель</p>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

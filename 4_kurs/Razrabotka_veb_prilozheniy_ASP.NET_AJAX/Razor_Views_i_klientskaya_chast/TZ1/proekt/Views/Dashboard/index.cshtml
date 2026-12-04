@@ -1,0 +1,86 @@
+﻿@using DashboardAdmin.Models
+@model IEnumerable<DashboardCard>
+
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Дашборд";
+
+    decimal totalValue = Model.Sum(c => c.Value);
+    int cardCount = Model.Count();
+    int i = 0;
+}
+
+@functions {
+    string GetTrendLabel(Trend t)
+    {
+        return t switch
+        {
+            Trend.Up => "Рост",
+            Trend.Down => "Снижение",
+            Trend.Stable => "Стабильно",
+            _ => "Неизвестно"
+        };
+    }
+}
+
+@section PageHeader {
+    <div>
+        <h1>Дашборд</h1>
+
+        <h3>Период отчета: @ViewData["ReportPeriod"]</h3>
+        <p>@cardCount показателей, сумма: @totalValue @ViewBag.Currency</p>
+    </div>
+}
+
+<div class="dashboard-flex" style="display: flex; flex-wrap: wrap; gap: 15px;">
+    @foreach (var card in Model)
+    {
+        if (i > 0 && i % 3 == 0)
+        {
+            <div style="flex-basis: 100%; height: 0; margin: 0;"></div>
+        }
+
+        if (card.Id % 2 == 0)
+        {
+            <div class="card-direct" style="border: 1px solid #0056b3; padding: 15px; border-radius: 4px;">
+                <h4>@card.Title</h4>
+                <p>Значение: @card.Value @card.Unit</p>
+                <p>
+                    Тренд: @GetTrendLabel(card.Trend)
+                    @if (card.Trend == Trend.Up)
+                    {
+                        <span>↑</span>
+                    }
+                    else if (card.Trend == Trend.Down)
+                    {
+
+                        <span>↓</span>
+                    }
+                    else
+                    {
+
+                        <span>→</span>
+                    }
+                </p>
+                @if (card.Value < 0)
+                {
+                    <span style="background: darkred; color: white; padding: 2px 4px;">Отрицательное значение</span>
+                }
+                <p style="font-size: 13px; color: #666;">@card.Description</p>
+            </div>
+        }
+        else
+        {
+            @await Html.PartialAsync("_DashboardCard", card)
+        }
+
+        i++;
+    }
+</div>
+
+<hr />
+
+<div class="summary-footer">
+    <p>Всего карточек: @cardCount</p>
+    <p>Сумма значений: @totalValue</p>
+</div>

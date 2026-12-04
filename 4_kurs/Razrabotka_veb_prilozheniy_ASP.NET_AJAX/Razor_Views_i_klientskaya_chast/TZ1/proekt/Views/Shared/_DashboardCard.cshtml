@@ -1,0 +1,27 @@
+﻿@using DashboardAdmin.Models
+@model DashboardCard
+
+@functions {
+    string GetTrendLabel(Trend t)
+    {
+        return t switch
+        {
+            Trend.Up => "Рост",
+            Trend.Down => "Снижение",
+            _ => "Стабильно"
+        };
+    }
+}
+
+<div class="card" style="border: 1px solid #ccc; padding: 15px; margin: 10px 0; border-radius: 4px;">
+    <h4>@Model.Title (Через Partial)</h4>
+    <p>Значение: @Model.Value @Model.Unit</p>
+    <p>Тренд: @GetTrendLabel(Model.Trend)</p>
+
+    @if (Model.Value < 0)
+    {
+        <span style="background: red; color: white; padding: 3px 6px; font-size: 12px;">Отрицательное значение</span>
+    }
+
+    <p style="font-size: 13px; color: #666;">@Model.Description</p>
+</div>
