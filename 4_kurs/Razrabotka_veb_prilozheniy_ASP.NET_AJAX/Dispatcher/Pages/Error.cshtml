@@ -1,0 +1,17 @@
+﻿@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Ошибка";
+}
+
+<h1 class="h4 text-danger mb-2">Что-то пошло не так</h1>
+<p class="text-muted">Сервер не смог обработать запрос.</p>
+
+@if (Model.ShowRequestId)
+{
+    <p class="small text-muted">
+        Код запроса: <code>@Model.RequestId</code>
+    </p>
+}
+
+<a asp-page="/Index" class="btn btn-primary">На панель</a>

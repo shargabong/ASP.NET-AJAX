@@ -1,0 +1,45 @@
+@page
+@model Dispatcher.Pages.Services.IndexModel
+@using Dispatcher.Models
+@{
+    ViewData["Title"] = "Сервисы";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Сервисы</h1>
+    @if (Model.CanManage)
+    {
+        <a asp-page="/Services/Create" class="btn btn-primary">Новый сервис</a>
+    }
+</div>
+
+<div class="row g-3">
+    @foreach (var service in Model.Services)
+    {
+        var activeIncidents = service.Incidents.Count(i => i.Status is IncidentStatus.Open or IncidentStatus.InProgress);
+        <div class="col-md-6 col-xl-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h2 class="h5 mb-1">@service.Name</h2>
+                        @if (activeIncidents > 0)
+                        {
+                            <span class="badge bg-danger">@activeIncidents активн.</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">спокоен</span>
+                        }
+                    </div>
+                    <p class="text-muted small mb-2">@service.Description</p>
+                    <div class="small text-muted">
+                        Ответственный: @service.Owner?.FullName
+                    </div>
+                </div>
+                <div class="card-footer bg-white">
+                    <a asp-page="/Incidents/Index" asp-route-serviceId="@service.Id" class="small">Инциденты сервиса</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

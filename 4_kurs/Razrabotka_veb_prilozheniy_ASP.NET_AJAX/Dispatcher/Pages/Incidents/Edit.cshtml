@@ -1,0 +1,74 @@
+@page "{id:int}"
+@model Dispatcher.Pages.Incidents.EditModel
+@using Dispatcher.Models
+@{
+    ViewData["Title"] = "Изменить инцидент";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Изменить инцидент #@Model.IncidentId</h1>
+    <a asp-page="/Incidents/Details" asp-route-id="@Model.IncidentId" class="btn btn-link">Отмена</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post" asp-route-id="@Model.IncidentId">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Title" class="form-label"></label>
+                        <input asp-for="Input.Title" class="form-control" />
+                        <span asp-validation-for="Input.Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Description" class="form-label"></label>
+                        <textarea asp-for="Input.Description" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Input.Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.ServiceId" class="form-label"></label>
+                            <select asp-for="Input.ServiceId" asp-items="Model.Services" class="form-select"></select>
+                            <span asp-validation-for="Input.ServiceId" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="Input.Priority" class="form-label"></label>
+                            <select asp-for="Input.Priority" class="form-select"
+                                    asp-items="Html.GetEnumSelectList<IncidentPriority>()"></select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="Input.Status" class="form-label"></label>
+                            <select asp-for="Input.Status" class="form-select"
+                                    asp-items="Html.GetEnumSelectList<IncidentStatus>()"></select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Теги</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var tag in Model.Tags)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="Input.TagIds" value="@tag.Id" id="tag-@tag.Id"
+                                           checked="@Model.Input.TagIds.Contains(tag.Id)" />
+                                    <label class="form-check-label" for="tag-@tag.Id">@tag.Name</label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

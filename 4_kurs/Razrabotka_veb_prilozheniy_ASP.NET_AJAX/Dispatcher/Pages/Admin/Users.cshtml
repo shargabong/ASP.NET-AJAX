@@ -1,0 +1,42 @@
+@page
+@model Dispatcher.Pages.Admin.UsersModel
+@{
+    ViewData["Title"] = "Админка · пользователи";
+}
+
+<h1 class="h3 mb-3">Пользователи</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Имя</th>
+                        <th>E-mail</th>
+                        <th>Роли</th>
+                        <th>Инцидентов создал</th>
+                        <th>Зарегистрирован</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Users)
+                    {
+                        <tr>
+                            <td>@row.User.FullName</td>
+                            <td>@row.User.Email</td>
+                            <td>
+                                @foreach (var role in row.Roles)
+                                {
+                                    <span class="badge bg-secondary me-1">@role</span>
+                                }
+                            </td>
+                            <td>@row.IncidentCount</td>
+                            <td class="small text-muted">@LocalTime.ToLocalString(row.User.CreatedAt, "dd.MM.yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
