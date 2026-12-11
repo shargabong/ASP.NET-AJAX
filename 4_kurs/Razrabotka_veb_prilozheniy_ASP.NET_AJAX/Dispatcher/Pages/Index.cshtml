@@ -1,0 +1,152 @@
+﻿@page
+@model IndexModel
+@using Dispatcher.Models
+@{
+    ViewData["Title"] = "Панель";
+}
+
+@if (!Model.IsAuthenticated)
+{
+    <div class="py-4">
+        <h1 class="h2 mb-3">Панель дежурного</h1>
+        <p class="lead text-muted mb-4">
+            Мониторинг сервисов и разбор инцидентов в реальном времени.
+            Войдите, чтобы видеть свои инциденты, комментарии и события.
+        </p>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-label">Сервисов на мониторинге</div>
+                    <div class="stat-value">@Model.PublicStats.ServiceCount</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-label">Инцидентов в системе</div>
+                    <div class="stat-value">@Model.PublicStats.IncidentCount</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-label">Дежурных в команде</div>
+                    <div class="stat-value">@Model.PublicStats.UserCount</div>
+                </div>
+            </div>
+        </div>
+
+        <a asp-page="/Account/Login" class="btn btn-primary me-2">Войти</a>
+        <a asp-page="/Account/Register" class="btn btn-outline-secondary">Регистрация</a>
+    </div>
+}
+else
+{
+    var summary = Model.Summary!;
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">Панель</h1>
+            <div class="text-muted small">Привет, @Model.DisplayName</div>
+        </div>
+        <a asp-page="/Incidents/Create" class="btn btn-primary">Новый инцидент</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-label">Открыто</div>
+                <div class="stat-value" data-summary="open">@summary.Open</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-label">В работе</div>
+                <div class="stat-value" data-summary="inProgress">@summary.InProgress</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-label">Критичных</div>
+                <div class="stat-value text-critical" data-summary="critical">@summary.Critical</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-label">Всего</div>
+                <div class="stat-value" data-summary="total">@summary.Total</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Последние инциденты</span>
+                    <a asp-page="/Incidents/Index" class="small">Все</a>
+                </div>
+                <div class="card-body p-0">
+                    @if (summary.Recent.Count == 0)
+                    {
+                        <p class="text-muted p-3 mb-0" id="recent-empty">Пока инцидентов нет.</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted p-3 mb-0 d-none" id="recent-empty">Пока инцидентов нет.</p>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle" id="recent-incidents">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Инцидент</th>
+                                        <th>Сервис</th>
+                                        <th>Статус</th>
+                                        <th>Когда</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var incident in summary.Recent)
+                                    {
+                                        <tr data-id="@incident.Id">
+                                            <td>
+                                                <a asp-page="/Incidents/Details" asp-route-id="@incident.Id" class="fw-semibold">@incident.Title</a>
+                                                <div class="small text-muted">@incident.CreatedBy?.FullName</div>
+                                            </td>
+                                            <td class="text-nowrap">@incident.Service?.Name</td>
+                                            <td class="text-nowrap js-recent-status">
+                                                <partial name="_PriorityBadge" model="incident.Priority" />
+                                                <partial name="_StatusBadge" model="incident.Status" />
+                                            </td>
+                                            <td class="small text-muted text-nowrap">
+                                                @LocalTime.ToLocalString(incident.CreatedAt, "dd.MM HH:mm")
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold">
+                    События в реальном времени
+                </div>
+                <div class="card-body">
+                    <div id="event-log" class="event-log">
+                        <div class="text-muted small" id="event-log-empty">Подключаемся к серверу...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @if (Model.IsAuthenticated)
+    {
+        <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+        <script src="~/js/dashboard-hub.js" asp-append-version="true"></script>
+    }
+}

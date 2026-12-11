@@ -1,0 +1,30 @@
+@page
+@model Dispatcher.Pages.Profile.IndexModel
+@{
+    ViewData["Title"] = "Профиль";
+}
+
+<h1 class="h3 mb-3">Профиль</h1>
+
+<div class="card shadow-sm" style="max-width: 520px;">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-4">Имя</dt>
+            <dd class="col-8">@Model.UserProfile.FullName</dd>
+
+            <dt class="col-4">E-mail</dt>
+            <dd class="col-8">@Model.UserProfile.Email</dd>
+
+            <dt class="col-4">Роли</dt>
+            <dd class="col-8">
+                @foreach (var role in Model.Roles)
+                {
+                    <span class="badge bg-secondary me-1">@role</span>
+                }
+            </dd>
+
+            <dt class="col-4">С нами</dt>
+            <dd class="col-8">@LocalTime.ToLocalString(Model.UserProfile.CreatedAt, "dd.MM.yyyy")</dd>
+        </dl>
+    </div>
+</div>

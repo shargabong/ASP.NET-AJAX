@@ -1,0 +1,3 @@
+@using Dispatcher.Models
+@using Dispatcher.Services
+<span class="badge @IncidentEventsMapping.StatusCss((IncidentStatus)ViewData.Model!)">@IncidentLabels.Status((IncidentStatus)ViewData.Model!)</span>
