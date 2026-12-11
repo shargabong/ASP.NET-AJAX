@@ -15,6 +15,7 @@
 | [SignalR и real-time](4_kurs/Razrabotka_veb_prilozheniy_ASP.NET_AJAX/SignalR_i_real-time) | ТЗ | LiveMonitor |
 | [Архитектура ASP.NET Core](4_kurs/Razrabotka_veb_prilozheniy_ASP.NET_AJAX/Arhitektura_ASP.Net_Core) | ТЗ | TaskBoard |
 | [Безопасность: аутентификация и авторизация](4_kurs/Razrabotka_veb_prilozheniy_ASP.NET_AJAX/Bezopasnost) | ТЗ | TodoSecure, securityapp |
+| [Панель дежурного (Dispatcher)](4_kurs/Razrabotka_veb_prilozheniy_ASP.NET_AJAX/Dispatcher) | итоговая | Dispatcher |
 
 В каждой папке с заданием лежит pdf с текстом работы, рядом папка `proekt` с исходниками.
 
@@ -35,6 +36,8 @@
       TZ/  Практическая работа - TaskBoard.pdf  proekt/
     Bezopasnost/
       TZ/  Практическая работа - SecureTodo.pdf  proekt/  proekt_2/
+    Dispatcher/
+      итоговое приложение: Razor Pages, AJAX, REST API, SignalR, Identity
 ```
 
 В репозитории нет `bin`, `obj`, `.vs`, локальных баз и `wwwroot/lib`, их восстанавливает сам NuGet и шаблон проекта.

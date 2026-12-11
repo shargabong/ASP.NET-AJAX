@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using Dispatcher.Data;
 using Dispatcher.Models;
 using Dispatcher.Authorization;
@@ -23,9 +24,13 @@ public class IndexModel : PageModel
 
     public int? FocusServiceId { get; set; }
 
+    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+
     public async Task OnGetAsync()
     {
         CanManage = User.IsInRole(AppRoles.Admin);
+
+        var me = UserId;
 
         Services = await _db.Services
             .AsNoTracking()
@@ -33,5 +38,17 @@ public class IndexModel : PageModel
             .Include(s => s.Incidents)
             .OrderBy(s => s.Name)
             .ToListAsync();
+
+        // Считаем только то, что пользователь реально увидит в списке,
+        // иначе цифра на карточке не совпадёт с содержимым страницы.
+        if (!CanManage)
+        {
+            foreach (var service in Services)
+            {
+                service.Incidents = service.Incidents
+                    .Where(i => i.CreatedById == me || service.OwnerId == me)
+                    .ToList();
+            }
+        }
     }
 }
