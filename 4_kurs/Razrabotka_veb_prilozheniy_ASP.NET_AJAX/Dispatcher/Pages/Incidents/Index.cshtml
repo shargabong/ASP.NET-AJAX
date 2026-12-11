@@ -1,0 +1,127 @@
+@page
+@model Dispatcher.Pages.Incidents.IndexModel
+@using Dispatcher.Models
+@{
+    ViewData["Title"] = "Инциденты";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Инциденты</h1>
+    <a asp-page="/Incidents/Create" class="btn btn-primary">Новый инцидент</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-auto">
+                <label for="status" class="form-label mb-1 small text-muted">Статус</label>
+                <select id="status" name="status" class="form-select form-select-sm">
+                    <option value="">Все</option>
+                    @foreach (var s in Enum.GetValues<IncidentStatus>())
+                    {
+                        <option value="@s" selected="@(Model.StatusFilter == s.ToString())">@IncidentLabels.Status(s)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-auto">
+                <label for="tag" class="form-label mb-1 small text-muted">Тег</label>
+                <select id="tag" name="tag" class="form-select form-select-sm">
+                    <option value="">Все</option>
+                    @foreach (var t in Model.AvailableTags)
+                    {
+                        <option value="@t.Name" selected="@(Model.TagFilter == t.Name)">@t.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-auto">
+                <label for="serviceId" class="form-label mb-1 small text-muted">Сервис</label>
+                <select id="serviceId" name="serviceId" class="form-select form-select-sm">
+                    <option value="">Все</option>
+                    @foreach (var s in Model.Services)
+                    {
+                        <option value="@s.Id" selected="@(Model.ServiceFilter == s.Id)">@s.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Применить</button>
+            </div>
+            <div class="col-auto ms-auto">
+                <button type="button" class="btn btn-sm btn-outline-danger" id="bulk-delete-button" disabled>
+                    Удалить выбранные
+                </button>
+            </div>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Incidents.Count == 0)
+        {
+            <p class="text-muted p-3 mb-0">Ничего не нашлось.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="js-check-all-cell">
+                                <input type="checkbox" class="form-check-input" id="select-all"
+                                       aria-label="Выбрать все" />
+                            </th>
+                            <th>#</th>
+                            <th>Инцидент</th>
+                            <th>Сервис</th>
+                            <th>Теги</th>
+                            <th>Приоритет</th>
+                            <th>Статус</th>
+                            <th>Создан</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var incident in Model.Incidents)
+                        {
+                            var canEdit = await Model.CanEditAsync(incident);
+                            <tr>
+                                <td>
+                                    <input type="checkbox" class="form-check-input js-incident-check"
+                                           data-id="@incident.Id" aria-label="Выбрать инцидент @incident.Id" />
+                                </td>
+                                <td class="text-muted">@incident.Id</td>
+                                <td>
+                                    <a asp-page="/Incidents/Details" asp-route-id="@incident.Id">@incident.Title</a>
+                                    <div class="small text-muted">@incident.CreatedBy?.FullName</div>
+                                </td>
+                                <td class="text-nowrap">@incident.Service?.Name</td>
+                                <td>
+                                    @foreach (var it in incident.IncidentTags)
+                                    {
+                                        <span class="badge badge-tag me-1">@it.Tag?.Name</span>
+                                    }
+                                </td>
+                                <td><partial name="_PriorityBadge" model="incident.Priority" /></td>
+                                <td><partial name="_StatusBadge" model="incident.Status" /></td>
+                                <td class="small text-muted text-nowrap">
+                                    @LocalTime.ToLocalString(incident.CreatedAt, "dd.MM HH:mm")
+                                </td>
+                                <td class="text-end actions-cell">
+                                    @if (canEdit)
+                                    {
+                                        <a asp-page="/Incidents/Edit" asp-route-id="@incident.Id" class="btn btn-sm btn-outline-secondary">Изменить</a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger btn-delete-incident"
+                                                data-id="@incident.Id" data-title="@incident.Title">Удалить</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ConfirmDeleteModal" />
+    <script src="~/js/incidents-index.js" asp-append-version="true"></script>
+}

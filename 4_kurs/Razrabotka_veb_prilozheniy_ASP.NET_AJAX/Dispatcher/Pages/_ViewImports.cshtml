@@ -1,0 +1,14 @@
+﻿@using Dispatcher
+@using Dispatcher.Data
+@using Dispatcher.Infrastructure
+@using Dispatcher.Models
+@using Dispatcher.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Antiforgery
+@using Microsoft.EntityFrameworkCore
+@namespace Dispatcher.Pages
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+@inject IAntiforgery Antiforgery
+@inject AppDbContext Db

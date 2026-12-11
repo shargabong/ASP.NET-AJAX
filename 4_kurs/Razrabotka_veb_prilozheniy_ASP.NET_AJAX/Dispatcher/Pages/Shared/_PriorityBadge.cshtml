@@ -1,0 +1,3 @@
+@using Dispatcher.Models
+@using Dispatcher.Services
+<span class="badge @IncidentEventsMapping.PriorityCss((IncidentPriority)ViewData.Model!)">@IncidentLabels.Priority((IncidentPriority)ViewData.Model!)</span>

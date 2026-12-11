@@ -1,0 +1,125 @@
+@page "{id:int}"
+@model Dispatcher.Pages.Incidents.DetailsModel
+@using Dispatcher.Models
+@{
+    ViewData["Title"] = Model.Incident.Title;
+}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h1 class="h3 mb-1">@Model.Incident.Title</h1>
+        <div class="text-muted small">
+            @Model.Incident.Service?.Name · создал @Model.Incident.CreatedBy?.FullName
+            @LocalTime.ToLocalString(Model.Incident.CreatedAt, "dd.MM.yyyy HH:mm")
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="/Incidents/Edit" asp-route-id="@Model.Incident.Id" class="btn btn-outline-secondary">Изменить</a>
+        <button type="button" class="btn btn-outline-danger btn-delete-incident"
+                data-id="@Model.Incident.Id" data-title="@Model.Incident.Title"
+                data-redirect="/Incidents/Index">Удалить</button>
+        <a asp-page="/Incidents/Index" class="btn btn-link">Назад</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="mb-3">
+                    <partial name="_StatusBadge" model="Model.Incident.Status" />
+                    <partial name="_PriorityBadge" model="Model.Incident.Priority" />
+                </div>
+                <p class="mb-0 pre-line">@Model.Incident.Description</p>
+                @if (Model.Incident.IncidentTags.Count > 0)
+                {
+                    <div class="mt-3">
+                        @foreach (var it in Model.Incident.IncidentTags)
+                        {
+                            <span class="badge badge-tag me-1">@it.Tag?.Name</span>
+                        }
+                    </div>
+                }
+                <hr />
+                <div class="d-flex align-items-center gap-2">
+                    <label for="status-select" class="form-label mb-0 small text-muted">Сменить статус:</label>
+                    <select id="status-select" class="form-select form-select-sm w-auto"
+                            data-incident-id="@Model.Incident.Id"
+                            data-current="@Model.Incident.Status"
+                            asp-for="Incident.Status"
+                            asp-items="Html.GetEnumSelectList<IncidentStatus>()">
+                    </select>
+                    <span id="status-error" class="ajax-error"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Обсуждение</div>
+            <div class="card-body" id="comments-block" data-service-id="@Model.Incident.ServiceId">
+                @if (Model.Incident.Comments.Count == 0)
+                {
+                    <p class="text-muted small mb-0" id="comments-empty">Пока без комментариев.</p>
+                }
+                <div id="comments-list">
+                    @foreach (var comment in Model.Incident.Comments.OrderBy(c => c.CreatedAt))
+                    {
+                        <div class="mb-3" data-comment-id="@comment.Id">
+                            <div class="small text-muted">
+                                <span class="fw-semibold text-body">@comment.Author?.FullName</span>
+                                · @LocalTime.ToLocalString(comment.CreatedAt, "dd.MM HH:mm")
+                            </div>
+                            <div class="comment-content">@comment.Content</div>
+                        </div>
+                    }
+                </div>
+
+                <form id="comment-form" data-incident-id="@Model.Incident.Id" class="mt-3">
+                    <div class="mb-2">
+                        <textarea id="comment-input" class="form-control" rows="2"
+                                  placeholder="Написать комментарий..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary">Отправить</button>
+                    <span id="comment-error" class="ajax-error ms-2"></span>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Детали</div>
+            <div class="card-body small">
+                <dl class="row mb-0">
+                    <dt class="col-5">ID</dt>
+                    <dd class="col-7">@Model.Incident.Id</dd>
+
+                    <dt class="col-5">Сервис</dt>
+                    <dd class="col-7">@Model.Incident.Service?.Name</dd>
+
+                    <dt class="col-5">Статус</dt>
+                    <dd class="col-7"><span id="status-badge"><partial name="_StatusBadge" model="Model.Incident.Status" /></span></dd>
+
+                    <dt class="col-5">Создан</dt>
+                    <dd class="col-7">@LocalTime.ToLocalString(Model.Incident.CreatedAt, "dd.MM.yyyy HH:mm")</dd>
+
+                    <dt class="col-5">Решён</dt>
+                    <dd class="col-7" id="resolved-cell">
+                        @(Model.Incident.ResolvedAt is { } resolved
+                            ? LocalTime.ToLocalString(resolved, "dd.MM.yyyy HH:mm")
+                            : "нет")
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="_ConfirmDeleteModal" />
+
+@section Scripts {
+    <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+    <script src="~/js/incident-details.js" asp-append-version="true"></script>
+    <script src="~/js/incident-hub.js" asp-append-version="true"></script>
+    <script src="~/js/incidents-index.js" asp-append-version="true"></script>
+}

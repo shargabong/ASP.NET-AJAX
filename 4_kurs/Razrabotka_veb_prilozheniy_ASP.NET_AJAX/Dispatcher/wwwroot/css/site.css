@@ -1,0 +1,115 @@
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    background-color: #f5f6f8;
+    color: #1f2328;
+    margin-bottom: 70px;
+}
+
+.footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+}
+
+a {
+    text-decoration: none;
+}
+
+.dispatcher-brand {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.stat-card {
+    border: none;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    padding: 1rem 1.25rem;
+    height: 100%;
+}
+
+.stat-card .stat-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6b7280;
+}
+
+.stat-card .stat-value {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.stat-card .stat-value.text-critical {
+    color: #b42318;
+}
+
+/* Статус: открыт, в работе, решён, закрыт */
+.badge-status-open { background-color: #7c3aed; }
+.badge-status-progress { background-color: #2563eb; }
+.badge-status-resolved { background-color: #16a34a; }
+.badge-status-closed { background-color: #6b7280; }
+
+/* Приоритет: от спокойного к красному */
+.badge-priority-low { background-color: #0ea5e9; }
+.badge-priority-medium { background-color: #facc15; color: #1f2328; }
+.badge-priority-high { background-color: #f97316; }
+.badge-priority-critical { background-color: #dc2626; }
+
+/* Теги нейтральные, чтобы не спорить с бейджами */
+.badge-tag { background-color: #eef2f7; color: #334155; border: 1px solid #d8e0ea; font-weight: 500; }
+
+.badge { font-weight: 600; letter-spacing: 0.2px; }
+
+.event-log {
+    font-size: 0.875rem;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.event-log-item {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0.4rem 0;
+}
+
+.event-log-item:last-child {
+    border-bottom: none;
+}
+
+.event-log-time {
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    margin-right: 0.5rem;
+}
+
+.ajax-error {
+    color: #b42318;
+    font-size: 0.875rem;
+}
+
+.pre-line {
+    white-space: pre-line;
+}
+
+.comment-content {
+    white-space: pre-line;
+}
+
+.login-hint code {
+    font-size: 0.85rem;
+}
+
+.actions-cell {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.js-check-all-cell {
+    width: 2.5rem;
+}

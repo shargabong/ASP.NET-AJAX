@@ -1,0 +1,49 @@
+@page
+@model Dispatcher.Pages.Notifications.IndexModel
+@{
+    ViewData["Title"] = "Уведомления";
+}
+
+<h1 class="h3 mb-3">Уведомления</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        @if (Model.Items.Count == 0)
+        {
+            <p class="text-muted p-3 mb-0">Пусто. Пока ничего не прилетало.</p>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush" id="notifications-list">
+                @foreach (var item in Model.Items)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-start" data-id="@item.Id">
+                        <div>
+                            <div class="js-message">@item.Message</div>
+                            <div class="small text-muted">
+                                @LocalTime.ToLocalString(item.CreatedAt, "dd.MM.yyyy HH:mm")
+                                @if (item.Incident != null)
+                                {
+                                    <a asp-page="/Incidents/Details" asp-route-id="@item.IncidentId" class="ms-2">Открыть</a>
+                                }
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge js-unread-badge @(item.IsRead ? "bg-light text-dark border" : "bg-danger")">
+                                @(item.IsRead ? "прочитано" : "новое")
+                            </span>
+                            @if (!item.IsRead)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-secondary btn-mark-read" data-id="@item.Id">Прочитано</button>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/notifications.js" asp-append-version="true"></script>
+}

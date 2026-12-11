@@ -1,0 +1,92 @@
+# Личный .http-файл для тестов API прямо из IDE (VS, VS Code, Rider).
+# Порядок: login -> взять accessToken -> подставить в переменную.
+#
+# Логин дежурного: oncall@example.com / OnCall123
+# Логин админа:    admin@example.com  / Admin123
+
+@host = http://localhost:5080
+@email = oncall@example.com
+@password = OnCall123
+
+### 1. Логин (получить JWT)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 2. Сохрани accessToken из ответа и вставь ниже
+@token = ВСТАВЬ_ТОКЕН_СЮДА
+
+### 3. Список сервисов (нужно узнать ServiceId)
+GET {{host}}/api/services
+Authorization: Bearer {{token}}
+
+### 4. Список инцидентов (v1, свои для дежурного)
+GET {{host}}/api/v1/incidents
+Authorization: Bearer {{token}}
+
+### 5. Инцидент по ID (v1)
+GET {{host}}/api/v1/incidents/1
+Authorization: Bearer {{token}}
+
+### 6. Инцидент по ID (v2, расширенный контракт)
+GET {{host}}/api/v2/incidents/1
+Authorization: Bearer {{token}}
+
+### 7. Создать инцидент (201 + Location)
+POST {{host}}/api/v1/incidents
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Тест API инцидент",
+  "description": "Создан через .http",
+  "serviceId": 1,
+  "priority": "High",
+  "tags": ["network"]
+}
+
+### 8. Создать инцидент с невалидными данными (400 ProblemDetails)
+POST {{host}}/api/v1/incidents
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "serviceId": 9999
+}
+
+### 9. Обновить инцидент (200)
+PUT {{host}}/api/v1/incidents/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Обновлённый заголовок",
+  "description": "Новое описание",
+  "status": "InProgress",
+  "priority": "Critical"
+}
+
+### 10. Удалить инцидент (204)
+DELETE {{host}}/api/v1/incidents/1
+Authorization: Bearer {{token}}
+
+### 11. Без токена (401)
+GET {{host}}/api/v1/incidents
+
+### 12. Чужой инцидент (403 для обычного пользователя)
+# Инцидент admin-а: у oncall-пользователя не должно быть прав на правку
+PUT {{host}}/api/v1/incidents/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Попытка чужой правки",
+  "description": "",
+  "status": "Open",
+  "priority": "Low"
+}
